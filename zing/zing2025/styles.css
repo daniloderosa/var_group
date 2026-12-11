@@ -1,0 +1,1497 @@
+/* ===========================================================================
+Z!NG • EMOTIONAL JOURNEY • styles.css (clean)
+- Layout 3 colonne, SVG centrale responsive, due chart a destra.
+- Legenda fissata in basso nella colonna sinistra.
+- Nessuna scrollbar (né orizzontale né verticale).
+============================================================================ */
+
+:root {
+  --bg: #e3e3e3;
+  --panel: #e3e3e3;
+  --text: #373737;
+  --muted: #373737;
+  --axis: #b0b0b0;
+  --noData: #2a2f3b;
+  --barHeight: 40px; /* altezza bottombar fissa */
+  --barBg: #0c0e12;
+  --barBorder: #1a1f29;
+  --divider: #b0b0b0;
+  --grid: #b0b0b0;
+  --icon-color: #373737; /* tema chiaro */
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue",
+    Arial;
+  /* IMPORTANT: niente padding-bottom qui, ci pensa .layout a sottrarre la bottombar */
+  overflow-x: hidden; /* cintura di sicurezza anti-scroll orizzontale */
+}
+
+/* ------- 3-column layout ------- */
+.layout {
+  display: grid;
+  /* minmax(0, ...) evita “spanciamenti” orizzontali */
+  grid-template-columns: minmax(0, 9fr) minmax(0, 22fr) minmax(0, 9fr);
+  gap: 16px;
+
+  /* Sottraiamo la bottombar fissa: niente overflow verticale */
+  height: calc(100vh - var(--barHeight));
+
+  padding: 16px;
+  /* niente padding-bottom aggiuntivo: causava overflow verticale */
+}
+
+/* Evita che i figli del grid creino overflow orizzontale */
+.layout > * {
+  min-width: 0;
+}
+
+.col {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0; /* fondamentale per contenuti flessibili */
+}
+
+/* ------- left column ------- */
+.col-left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.col-left h1 {
+  font-size: 48px;
+  line-height: 1.2;
+  margin: 0 0 8px 0;
+}
+.col-left small {
+  font-size: 28px;
+  font-weight: 400;
+}
+.col-left .intro {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.helper {
+  margin: 6px 0 0;
+  opacity: 0.9;
+}
+
+.emotions {
+  margin-top: auto;
+} /* pin legend at the bottom */
+.emotions h3 {
+  font-size: 20px;
+  margin: 12px 0 6px;
+}
+.emotions ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.emotions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.emotions li.active {
+  font-weight: 700;
+  color: var(--text);
+}
+/* ------- center column (SVG 9 rooms) ------- */
+.col-center {
+  background: var(--panel);
+  min-height: 0;
+
+  position: relative;
+}
+.center-map {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.center-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.room-inner {
+  transition: fill 0.3s ease;
+}
+[id^="inner-"] {
+  stroke: #fff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ------- right column: two timelines side-by-side ------- */
+.col-right {
+  min-height: 0;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* simmetriche */
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.chart-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.chart-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.chart-wrapper {
+  position: relative;
+  flex: 1;
+  min-height: 1px;
+}
+.chart-wrapper svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.chart-footer {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.chart-footer span {
+  font-size: 18px;
+  font-weight: 800;
+  margin-right: 4px;
+}
+/* Footer aggregato colonna destra */
+.col-right .rightcol-summary {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  text-align: right; /* <— allinea a destra tutto il blocco */
+  font-size: 16px; /* <— aumenta dimensione globale */
+}
+
+/* Riga "x Reazioni totali" */
+.col-right .total-reactions {
+  font-size: 18px; /* leggermente più grande per il numero */
+  font-weight: 700;
+}
+
+/* Riga "Emozione più comune" */
+.col-right .common-emotion {
+  display: flex;
+  justify-content: flex-end; /* allinea contenuto a destra */
+  align-items: center;
+  gap: 10px;
+}
+
+/* Etichetta a sinistra della riga (ora sarà a destra del blocco, ma va bene) */
+.col-right .common-emotion .label {
+  order: -1; /* opzionale: la fa apparire prima del cerchio */
+}
+
+/* Cerchio e nome emozione */
+.col-right .emo-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px; /* leggermente più grande */
+}
+
+.col-right .emo-tag .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* axes & bars */
+.axis {
+  color: var(--axis);
+}
+.axis text {
+  fill: var(--axis);
+  font-size: 12px;
+}
+.axis path,
+.axis line {
+  stroke: var(--axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.slot-bars .bar {
+  rx: 6px;
+  ry: 6px;
+}
+.bar.dimmed {
+  opacity: 0.2;
+  transition: opacity 0.3s;
+}
+
+/* ------- bottom bar (fissa) ------- */
+.bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--barHeight);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  padding: 0 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-top: 1px solid var(--divider);
+  color: var(--text);
+  z-index: 100;
+}
+.bottombar .b-left {
+  justify-self: start;
+  font-size: 12px;
+}
+.bottombar .b-center {
+  justify-self: center;
+}
+.bottombar .b-right {
+  justify-self: end;
+}
+
+.lang-toggle {
+  background: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: var(--text) !important;
+  font-weight: 600; /* come "Ultimo aggiornamento" */
+  display: inline; /* niente pillola, solo testo */
+}
+.lang-toggle .lang-it,
+.lang-toggle .lang-en {
+  opacity: 0.55;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.lang-toggle .divider {
+  opacity: 0.35;
+}
+.lang-toggle .lang-it.active,
+.lang-toggle.is-eng .lang-en {
+  opacity: 1;
+  color: var(--text);
+}
+.lang-toggle.is-eng .lang-it {
+  opacity: 0.55;
+}
+
+/* ------- responsive tweak ------- */
+/* ---- Colonna sinistra: layout stabile, legenda in basso ---- */
+.col-left {
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* evita overflow del contenitore */
+  gap: 12px; /* spazio uniforme tra blocchi */
+}
+
+/* header + intro + howto + helper scorrono naturalmente */
+.col-left > * {
+  min-height: 0;
+}
+
+/* legenda sempre in basso */
+.col-left .emotions {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+/* legenda: elenco pulito */
+.emotions h3 {
+  margin: 0 0 8px;
+}
+.emotions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.emotions li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.emotions i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* ---- (OPZIONALE) Applica le proporzioni Figma SOLO su viewport alti ----
+   Usiamo min-height in % per non schiacciare il contenuto.
+   Se l'altezza è minore, si torna al flusso naturale sopra.
+*/
+@media (min-height: 920px) {
+  .col-left {
+    gap: 12px;
+  }
+  .col-left h1 {
+    min-height: 10.36%;
+  } /* logo+title */
+  .col-left .intro {
+    min-height: 4.65%;
+  }
+  .col-left .howto {
+    min-height: 17.75%;
+  }
+  .col-left .helper {
+    min-height: 6.98%;
+  }
+}
+
+/* --- Colonna destra: contenuto grafici largo 325 su 405 => 80.25% --------- */
+.col-right .charts {
+  width: 80.25%;
+  margin-left: auto; /* allinea a destra come nel mock */
+}
+.col-right .days-header {
+  width: 80.25%;
+  margin-left: auto;
+}
+.howto li:nth-child(3) {
+  border-top: 1px solid #b0b0b0;
+  padding-top: 14px;
+}
+/* linea separatrice sotto alla frase "Rispondi ai sondaggi..." */
+.howto + p.helper {
+  border-top: none;
+  padding-top: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #b0b0b0;
+}
+
+/* ===== Smooth theme transitions ===== */
+html,
+body,
+.layout,
+.col-left,
+.col-center,
+.col-right,
+.bottombar,
+.axis text,
+.axis path,
+.axis line,
+.grid line {
+  transition: background-color 0.35s ease, stroke 0.35s ease; /* niente color */
+}
+
+/* Smooth per SVG */
+.col-center svg * {
+  transition: fill 0.35s ease, stroke 0.35s ease;
+}
+
+/* --- Niente transizioni sui testi --- */
+.col-center svg text,
+.axis text,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+li,
+span,
+small,
+a,
+button,
+label,
+input,
+textarea {
+  transition: none !important;
+}
+
+/* ===== Dark theme (activate via body[data-theme="dark"]) ===== */
+body[data-theme="dark"] {
+  --bg: #260f30;
+  --text: #ffffff;
+  --divider: #67576e;
+  --axis: #67576e;
+  --grid: #67576e;
+  --panel: #260f30; /* central column panel in dark */
+  --icon-color: #ffffff; /* tema scuro */
+}
+
+/* ===== Left column proportions (Option B: baseline grid unchanged) ===== */
+:root {
+  /* From Figma @1920px, normalized to % of the left column */
+  --leftcol-icon: 21.5%;
+  --leftcol-text: 61.2%;
+  --leftcol-gap: 5.77%; /* middle empty space (between icon and text) */
+  --leftcol-pad: 5.77%; /* inner side paddings (left & right) */
+}
+
+/* Keep the existing grid-template-columns as-is; we only change the internal layout */
+.col-left {
+  /* distribute the remaining "empty" area to the sides so it inherits the background */
+  padding-left: var(--leftcol-pad);
+  padding-right: var(--leftcol-pad);
+}
+
+/* Each how-to row becomes a 2-col grid: [icon | text] with a % gap */
+.col-left .howto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  row-gap: clamp(8px, 1.2vh, 16px);
+}
+
+.col-left .howto > li {
+  display: grid;
+  grid-template-columns: var(--leftcol-icon) var(--leftcol-text);
+  column-gap: var(--leftcol-gap);
+  align-items: start;
+}
+
+/* Icons scale with the column, capped to the mock value at 1920px */
+.col-left .howto > li img,
+.col-left .howto > li svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 87px; /* mock 87px at 405px inner width */
+}
+
+/* Text block simply fills its track; no transitions on text */
+.col-left .howto > li span {
+  display: block;
+  line-height: 1.25;
+  transition: none !important;
+}
+/* === Uniforma dimensioni icone e centra verticalmente testo === */
+
+/* === Icone: stessa dimensione visiva, testo centrato === */
+:root {
+  --howto-icon: clamp(44px, 5.5vh, 56px);
+} /* regola qui la “taglia” target */
+
+/* ogni riga: [icona | testo]; centro verticalmente */
+.col-left .howto > li {
+  display: grid;
+  grid-template-columns: var(--leftcol-icon) var(--leftcol-text);
+  column-gap: var(--leftcol-gap);
+  align-items: center;
+  min-block-size: var(
+    --howto-icon
+  ); /* l’altezza minima della riga segue l’icona */
+}
+
+/* la cella dell’icona diventa un QUADRATO fisso e centra il contenuto */
+.col-left .howto > li > :first-child {
+  inline-size: var(--howto-icon);
+  block-size: var(--howto-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* facoltativo per debug:
+  outline: 1px dashed red;
+  */
+}
+
+/* l’icona (svg/img) riempie la cella ma senza deformarsi */
+.col-left .howto > li > :first-child svg,
+.col-left .howto > li > :first-child img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  width: auto;
+  height: auto;
+}
+
+/* stroke coerente quando scala */
+.col-left .howto > li > :first-child svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* testo: centrato verticalmente tramite align-items sopra; niente transizioni */
+.col-left .howto > li span {
+  transition: none !important;
+}
+.col-left .howto svg {
+  color: var(--icon-color); /* currentColor prenderà questo */
+}
+:root {
+  --icon-color: #373737; /* tema chiaro */
+}
+body[data-theme="dark"] {
+  --icon-color: #ffffff; /* tema scuro */
+}
+
+:root {
+  /* regola qui la taglia delle icone */
+  --howto-icon: 80px; /* o 64px, prova */
+}
+
+.icon {
+  width: var(--howto-icon);
+  height: var(--howto-icon);
+  flex: 0 0 var(--howto-icon); /* ← niente 44px fissi */
+  background-color: var(--icon-color);
+  -webkit-mask: no-repeat center / contain;
+  mask: no-repeat center / contain;
+  /* se vuoi spostarle più a destra: */
+  margin-left: 10px; /* opzionale */
+}
+
+/* specifica quale svg usare */
+.icon-lanterna {
+  -webkit-mask-image: url("./assets/icons/Lanterna.svg");
+  mask-image: url("./assets/icons/Lanterna.svg");
+}
+.icon-stanza {
+  -webkit-mask-image: url("./assets/icons/Stanza.svg");
+  mask-image: url("./assets/icons/Stanza.svg");
+}
+.icon-touch-stanza {
+  -webkit-mask-image: url("./assets/icons/Touch stanza.svg");
+  mask-image: url("./assets/icons/Touch stanza.svg");
+}
+.icon-touch-emozione {
+  -webkit-mask-image: url("./assets/icons/Touch emozione.svg");
+  mask-image: url("./assets/icons/Touch emozione.svg");
+}
+
+/* ===== Overlay stanza centrale (assoluto con fade) ===== */
+#room-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+#room-overlay.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#room-overlay .room-bg {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#room-overlay svg {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  display: block;
+}
+.room-back {
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.room-back button {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+.room-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto; /* spinge a destra */
+  max-width: 60ch; /* evita che prenda tutta la riga */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.room-title-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* gli <svg> iniettati ereditano dimensioni e colore del tema */
+.room-title-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* se vuoi che gli svg seguano il tema (solo se i tracciati usano fill/stroke currentColor): */
+  color: var(--text);
+  fill: currentColor;
+}
+
+/* === Overlay metrics (header numerico + barra) === */
+.room-metrics {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  text-align: right;
+  color: var(--text);
+  z-index: 2;
+}
+.room-header {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.room-header .divider {
+  margin: 0 4px;
+}
+.room-header .label {
+  margin-left: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+/* barra percentuale: niente angoli arrotondati */
+.room-bar {
+  width: var(--room-bar-width, 220px);
+  height: 18px;
+  background: #ffffff;
+  border: 1px solid var(--divider);
+  border-radius: 0; /* <- rimuove arrotondamento */
+  overflow: hidden;
+}
+.room-bar #room-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--text);
+  transition: width 0.35s ease;
+  border-radius: 0; /* <- rimuove arrotondamento */
+}
+.room-metrics-emotion {
+  margin-top: 10px;
+}
+.room-metrics-emotion .room-bar #emo-bar-fill {
+  background: var(--accent, var(--text)); /* puoi cambiare colore */
+}
+/* === Stacked bars colors === */
+:root {
+  /* Stacked 1 (totale) - tema light */
+  --stack1-full: #000000; /* parte piena */
+  --stack1-empty: #ffffff; /* parte vuota */
+  /* Stacked 2 (emotion-selected) - tema dark only */
+  --stack2-empty: #ffffff; /* parte vuota: sempre bianca */
+}
+
+body[data-theme="dark"] {
+  /* Stacked 1 (totale) - tema dark */
+  --stack1-full: #ffffff; /* parte piena */
+  --stack1-empty: #260f30; /* parte vuota */
+  /* Stacked 2: full = colore emozione (in JS), empty = #fff (da var sopra) */
+}
+
+/* Se vuoi mantenere transizione smooth SOLO sul fill delle barre */
+.stack-total .fill,
+.stack-total .empty,
+.stack-selected .fill,
+.stack-selected .empty {
+  transition: fill 0.35s ease;
+}
+/* assicurati che i fill dei due stacked occupino l’altezza della barra */
+#room-bar-fill,
+#emo-bar-fill {
+  height: 100%;
+  display: block; /* per sicurezza, se fosse inline */
+}
+
+/* opzionale: se vuoi essere più generico su qualunque fill dentro .room-bar */
+.room-bar > div {
+  height: 100%;
+}
+#room-overlay .room-bg {
+  /* allow this flex child to shrink even if its content (SVG) is tall */
+  min-height: 0;
+  flex: 1 1 auto;
+}
+#room-overlay .room-back {
+  /* keep the button as its own row */
+  flex: 0 0 auto;
+}
+
+/* === Anchor the TWO metrics groups so their RIGHT EDGE sits on the 70% line of the overlay === */
+/* This positions the whole blocks (header + bar) using the overlay width as reference */
+#room-overlay .room-metrics,
+#room-overlay .room-metrics-emotion {
+  position: absolute; /* ensure both are taken out of flow and referenced to the overlay */
+  right: 20%; /* => right edge at 70% of overlay width */
+  left: auto; /* cancel any previous left rules */
+  z-index: 3; /* above the SVG background */
+}
+
+#room-overlay .room-metrics {
+  top: 14%;
+}
+#room-overlay .room-metrics-emotion {
+  top: 27%;
+  margin-top: 0;
+}
+
+/* Bars keep their own fixed width (e.g. var(--room-bar-width, 220px)); no squeezing occurs */
+/* === Overlay metrics: testo allineato a sinistra === */
+#room-overlay .room-metrics,
+#room-overlay .room-metrics-emotion {
+  text-align: left; /* invece di right */
+  align-items: flex-start; /* per sicurezza se c'è display:flex */
+}
+
+#room-overlay .room-header {
+  text-align: left;
+}
+/* === Hourly (Affluenza oraria) — posizionato sotto i due stacked === */
+#room-overlay #hourly-block {
+  position: absolute;
+  right: 19%; /* stesso ancoraggio del blocco emozione */
+  left: auto; /* importante: niente left */
+  width: 20%; /* stessa larghezza del blocco emozione */
+  top: 40%; /* sotto .room-metrics-emotion (che hai a top:25%) */
+  z-index: 3;
+  text-align: left;
+}
+
+#room-overlay #hourly-block h3 {
+  margin: 0;
+  line-height: 1.2;
+  font-size: 16px;
+}
+
+#room-overlay #hourly-block .hourly-chart-wrap {
+  width: 100%;
+  height: clamp(280px, 30vh, 520px);
+}
+
+#room-overlay #hourly-chart text {
+  fill: var(--text);
+  font-size: 11px;
+}
+
+#room-overlay #hourly-chart .axis line,
+#room-overlay #hourly-chart .axis path {
+  stroke: var(--axis);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  stroke-width: 1.25; /* asse più marcato */
+}
+
+#room-overlay #hourly-chart .bar {
+  fill: var(--text);
+}
+#room-overlay #hourly-chart .axis text,
+#room-overlay #hourly-chart .hour {
+  font-size: 13.5px; /* etichette più grandi */
+  font-weight: 600; /* più leggibili */
+}
+/* Assi: etichette più leggibili, solo tick (la linea già rimossa via JS) */
+#room-overlay #hourly-chart .axis text {
+  font-size: 13.5px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+#room-overlay #hourly-chart .axis line {
+  stroke: var(--axis);
+  stroke-width: 1.25;
+  shape-rendering: crispEdges;
+}
+
+#room-overlay #hourly-chart .axis .domain {
+  display: none;
+}
+#room-overlay #hourly-chart rect.bar-fill {
+  transition: width 0.4s ease, fill 0.4s ease;
+}
+.col-right .rightcol-title {
+  margin-bottom: 4px; /* piccolo spazio sopra al sottotitolo */
+}
+
+.col-right .rightcol-subtitle {
+  position: relative;
+  padding-bottom: 18px; /* spazio prima della linea */
+  margin-bottom: 16px;
+  font-weight: 400;
+  font-size: var(--fs-16pt);
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.col-right .rightcol-subtitle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 30px;
+  bottom: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.15); /* stessa linea grigia */
+}
+
+/* Sottotitoli sopra i grafici a destra */
+.col-right .chart-header .subhead {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: right; /* <— questa è la riga che allinea a destra */
+  display: block; /* garantisce che text-align funzioni anche se è un <strong> inline */
+}
+/* linea sotto il grafico (sopra "164 Reazioni totali") */
+.col-right .chart-grid {
+  position: relative;
+  padding-bottom: 16px;
+}
+.col-right .chart-grid::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 30px;
+  bottom: 0;
+  border-top: 1px solid var(--divider, rgba(0, 0, 0, 0.15));
+}
+
+/* Contenitore del canvas centrale: dimensione fissa in proporzione al viewBox */
+.col-center .center-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1002 / 958; /* === viewBox dello SVG === */
+}
+
+/* Lo SVG riempie interamente il box (niente margini di layout) */
+.col-center .center-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* I PNG stanno esattamente sopra allo SVG (click-through) */
+.col-center .center-map > .rooms-illustration {
+  position: absolute;
+  /* il posizionamento e le dimensioni saranno dati via JS in base al rect-ancora */
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none; /* i click passano allo SVG */
+  object-fit: contain; /* conserva proporzioni del PNG */
+  object-position: left top;
+  z-index: 1;
+  will-change: left, top, width, height;
+}
+
+/* mostra la versione corretta in base al tema */
+.illus-dark {
+  display: none;
+}
+.illus-light {
+  display: block;
+}
+
+/* Se usi body[data-theme="dark"] nel progetto (già presente) */
+body[data-theme="dark"] .illus-dark {
+  display: block;
+}
+body[data-theme="dark"] .illus-light {
+  display: none;
+}
+
+/* Optional: se hai un overlay stanza, nascondi le illustrazioni quando è aperto */
+#room-overlay.active ~ main .center-map .rooms-illustration,
+body.overlay-open .center-map .rooms-illustration {
+  display: none;
+}
+body,
+h1,
+h2,
+h3,
+p,
+.overlay,
+.emotions li,
+.room-metrics {
+  font-family: "Manrope", sans-serif;
+}
+
+/* === Typography spec from brief (Manrope, sizes in px converted from pt) === */
+:root {
+  --fs-12pt: 12px;
+  --fs-16pt: 16px;
+  --fs-18pt: 18px;
+  --fs-20pt: 20px;
+  --fs-24pt: 24px;
+  --fs-28pt: 28px;
+  --fs-36pt: 36px;
+}
+
+/* Intro texts (left column) */
+.col-left .intro,
+.col-left .helper {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-16pt);
+  line-height: 1.4;
+}
+
+/* Legend */
+.emotions li {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: var(--fs-28pt);
+  /*margin: 8px 0 6px 0;*/
+}
+
+/* Main composite title (right column) */
+.rightcol-title {
+  font-family: "Manrope", sans-serif;
+}
+.rightcol-title .title-strong {
+  font-weight: 700;
+  font-size: var(--fs-20pt);
+}
+.rightcol-title .title-regular {
+  font-weight: 400;
+  font-size: var(--fs-20pt);
+}
+
+/* Day subtitles above charts */
+#day1-subtitle,
+#day2-subtitle {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600; /* 600 per brief */
+  font-size: var(--fs-18pt);
+}
+
+/* Axis labels on right charts */
+.col-right svg .axis text {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-20pt);
+}
+
+/* Totals row */
+.rightcol-summary .total-reactions {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400; /* label weight */
+  font-size: var(--fs-28pt); /* label size */
+}
+#total-reactions-all {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-36pt);
+}
+
+/* Common emotion row */
+.common-emotion .label {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-20pt);
+}
+#common-emotion-tag .name {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-20pt);
+}
+
+/* Overlay inside room */
+#room-count {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-36pt);
+}
+.room-header .divider,
+#total-count,
+.room-header .label,
+#emo-room-total {
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-16pt);
+}
+#emo-count {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-36pt);
+}
+
+/* Overlay section headers */
+#hourly-block h3 {
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-16pt);
+}
+/* "Stanze" back button */
+#close-overlay {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  font-size: var(--fs-20pt);
+}
+/* Axis labels on affluenza oraria chart */
+#hourly-block svg [class*="axis"] text {
+  font-family: "Manrope", sans-serif !important;
+  font-weight: 400 !important;
+  font-size: var(--fs-12pt);
+}
+/* HOW-TO list (colonna sinistra) */
+.howto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.howto li {
+  display: grid;
+  grid-template-columns: auto 1fr; /* icona + testo */
+  column-gap: 12px;
+  align-items: start;
+}
+
+.howto .copy .t {
+  display: block;
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-size: var(--fs-18pt);
+  line-height: 1.2;
+}
+.howto .copy .d {
+  display: block;
+  margin-top: 2px;
+  font-family: "Manrope", sans-serif;
+  font-weight: 400;
+  font-size: var(--fs-16pt);
+  line-height: 1.35;
+  color: var(--text, #373737);
+}
+.room-title {
+  min-width: 0; /* permette al flex item di restringersi senza overflow */
+}
+
+.room-title-icon {
+  height: clamp(96px, 14vh, 240px); /* <-- da 28px a grandezza responsive */
+  max-width: min(55vw, 900px);
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible; /* niente ritaglio */
+}
+.room-title-icon svg,
+.room-title-icon img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+#room-overlay .room-title {
+  position: absolute;
+  right: 16px;
+  bottom: 8px; /* distanza dal bordo inferiore dell’overlay */
+  margin: 0;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none; /* l’icona non intercetta click */
+}
+
+/* 3) La riga col bottone torna "solo bottone a sinistra" */
+.room-back {
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* niente space-between */
+  position: relative; /* (ok anche static) */
+}
+
+/* 4) (facoltativo) Dai respiro al contenuto centrale sopra il bottone */
+#room-overlay .room-bg {
+  padding-bottom: clamp(8px, 3vh, 48px);
+}
+
+/* 5) Niente testo titolo: già nell’SVG */
+.room-title-text {
+  display: none;
+}
+
+/* ======================= ZING OVERRIDE: Enlarged room-back row =======================
+   Goal: make the entire bottom row inside the overlay (button + icon) much bigger.
+   We keep #room-overlay as a flex column: .room-bg (flex:1) + .room-back (auto).
+   This override:
+   - introduces --overlayBarHeight
+   - enlarges .room-back
+   - makes the icon fill the bar height
+   - restores layout to "button on the left, icon on the right" without absolute positioning
+====================================================================================== */
+
+:root {
+  /* height of the overlay bottom row; tweak middle value (vh) and max */
+  --overlayBarHeight: 100px;
+}
+
+#room-overlay .room-bg {
+  /* reduce bottom padding now that the bar is taller */
+  padding-bottom: clamp(4px, 1.2vh, 12px);
+}
+
+#room-overlay .room-back {
+  min-height: var(--overlayBarHeight);
+  padding: clamp(8px, 1.6vh, 18px) 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* button ← | → icon */
+  gap: 16px;
+}
+
+#room-overlay .room-back button#close-overlay {
+  font-size: clamp(16px, 2.1vh, 24px);
+  line-height: 1.2;
+}
+
+/* Room title hosts ONLY the icon (title text is hidden elsewhere) */
+#room-overlay .room-title {
+  position: static; /* was absolute in previous patch */
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none; /* icon shouldn't catch clicks */
+  flex: 1 1 auto; /* consente di espandersi */
+  justify-content: flex-end; /* mantiene l’allineamento a destra */
+}
+
+/* Icon grows with the bar height */
+#room-overlay .room-title-icon {
+  height: 75px; /* leave some inner breathing */
+  max-width: min(65vw, 1100px);
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+}
+
+#room-overlay .room-title-icon svg,
+#room-overlay .room-title-icon img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+/* oltre ai fill, rimappa anche gli stroke hardcoded al colore tema */
+#room-overlay .room-title-icon svg [stroke="#373737"],
+#room-overlay .room-title-icon svg [stroke="#000"],
+#room-overlay .room-title-icon svg [stroke="#000000"] {
+  stroke: currentColor !important;
+}
+
+/* se vuoi: gli stroke “senza colore” ereditano comunque il tema */
+#room-overlay
+  .room-title-icon
+  svg
+  [stroke]:not([stroke="none"]):not([stroke^="#"]) {
+  stroke: currentColor;
+}
+
+/* =========================
+   HOW-TO (colonna sinistra):
+   - con overlay aperto:
+     * nascondi la 3ª voce
+     * sostituisci icone + testi delle prime due
+   ========================= */
+
+/* 0) Testi alternativi*/
+body.overlay-open {
+  --howto1-title: "Le emozioni nella stanza";
+  --howto1-desc: "sono rappresentate dalle lanterne colorate";
+  --howto2-title: "Le emozioni totali";
+  --howto2-desc: "sono rappresentate da un bordo";
+}
+
+/* 1) Nascondi la 3ª voce quando l’overlay è aperto */
+body.overlay-open .col-left .howto li:nth-child(3) {
+  display: none;
+}
+
+/* 3) Sostituisci il TESTO delle prime due voci via pseudo-elementi, */
+body.overlay-open .col-left .howto li:nth-child(1) .copy .t,
+body.overlay-open .col-left .howto li:nth-child(1) .copy .d,
+body.overlay-open .col-left .howto li:nth-child(2) .copy .t,
+body.overlay-open .col-left .howto li:nth-child(2) .copy .d {
+  display: none;
+}
+
+body.overlay-open .col-left .howto li:nth-child(1) .copy::before {
+  content: var(--howto1-title);
+  display: block;
+  font-weight: 700;
+  line-height: 1.25;
+  font-size: var(--fs-18pt);
+}
+body.overlay-open .col-left .howto li:nth-child(1) .copy::after {
+  content: var(--howto1-desc);
+  display: block;
+  opacity: 0.85;
+  line-height: 1.25;
+  font-size: var(--fs-16pt);
+}
+
+body.overlay-open .col-left .howto li:nth-child(2) .copy::before {
+  content: var(--howto2-title);
+  display: block;
+  font-weight: 700;
+  line-height: 1.25;
+  font-size: var(--fs-18pt);
+}
+body.overlay-open .col-left .howto li:nth-child(2) .copy::after {
+  content: var(--howto2-desc);
+  display: block;
+  opacity: 0.85;
+  line-height: 1.25;
+  font-size: var(--fs-16pt);
+}
+/* ripristina la separatrice prima del 4° li quando nascondiamo il 3° */
+body.overlay-open .col-left .howto li:nth-child(4) {
+  border-top: 1px solid #b0b0b0;
+  padding-top: 16px;
+}
+
+/* --- HOWTO ICONS REWORK --- */
+/* 1) Prima voce: "Emozioni della stanza" – usa l'immagine a colori */
+body.overlay-open .col-left .howto li:nth-child(1) .icon {
+  background-image: url("./assets/icons/Emozioni%20della%20stanza.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  -webkit-mask: none;
+  mask: none;
+  background-color: transparent;
+}
+
+/* 2) Seconda voce: "Emozioni totali" – usa la mask per il colore tematico */
+body.overlay-open .col-left .howto li:nth-child(2) .icon {
+  background-image: none !important;
+  -webkit-mask-image: url("./assets/icons/Emozioni\ totali.svg");
+  mask-image: url("./assets/icons/Emozioni\ totali.svg");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background-color: var(--text); /* segue il tema */
+}
+/* Di default: mostra il testo overview, nascondi il blurb stanza */
+#room-blurb {
+  display: none;
+  margin-top: 22px;
+  margin-bottom: 22px;
+}
+
+body.overlay-open #overview-blurb {
+  display: none;
+}
+body.overlay-open #room-blurb {
+  display: block;
+}
+
+/* Tipografia dedicata per i due livelli (titolo e descrizione) */
+#room-blurb #room-blurb-title {
+  font-size: var(--fs-24pt);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 6px 0;
+}
+#room-blurb #room-blurb-desc {
+  font-size: var(--fs-16pt);
+  line-height: 1.4;
+  opacity: 0.9;
+  margin: 0;
+}
+/* ========================== */
+/* Evidenza lanterne in overlay (comportamento richiesto) */
+#room-overlay {
+  --selected-emo-color: currentColor;
+}
+
+/* --- PER-STANZA: desatura solo NON selezionate --- */
+#room-overlay.emo-selected-curiosita
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-curio)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-curiosita
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-curio)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+#room-overlay.emo-selected-entusiasmo
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-entu)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-entusiasmo
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-entu)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+#room-overlay.emo-selected-fiducia
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-fidu)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-fiducia
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-fidu)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+#room-overlay.emo-selected-confusione
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-confusione)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-confusione
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-confusione)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+#room-overlay.emo-selected-timore
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-timore)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-timore
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-timore)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+#room-overlay.emo-selected-indifferenza
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-indifferenza)
+  [fill] {
+  fill: #7e6885 !important;
+}
+#room-overlay.emo-selected-indifferenza
+  g.overlay-lanterne
+  > g[class^="lanterna-"]:not(.lanterna-indifferenza)
+  [stroke] {
+  stroke: #505050 !important;
+}
+
+/* --- TOTALI: tutti gli stroke bianchi (fill invariati) --- */
+#room-overlay[class*="emo-selected-"]
+  g.overlay-lanterne-totali
+  > g[class^="lanterna-tot-"]
+  [stroke] {
+  stroke: #ffffff !important;
+}
+.col-left,
+.col-right {
+  margin-top: 22px;
+}
+.hour-btn {
+  border: 1px solid var(--text);
+  background: transparent;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.hour-btn.active {
+  background: var(--text);
+  color: var(--bg);
+}
+/* --- Hourly: pill affiancate e stato attivo solo col testo --- */
+#room-overlay #hourly-block .hourly-date-switch {
+  display: flex; /* affiancate */
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+#room-overlay #hourly-block .hour-btn {
+  margin-top: 10px;
+  display: inline-flex; /* niente block/100% width */
+  align-items: center;
+  width: auto; /* forza larghezza naturale */
+  background: transparent !important; /* mai riempite */
+  border: 1.5px solid var(--text);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font: 600 14px/1.1 "Manrope", system-ui, sans-serif;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+    min-width: 100px;          /* regola la misura finché ci stanno i nomi lunghi */
+  text-align: center;        /* testo centrato */
+  justify-content: center;   /
+}
+
+/* non attiva: grigetto */
+#room-overlay #hourly-block .hour-btn:not(.active):not([aria-pressed="true"]) {
+  color: #a3a3a3;
+  border-color: #a3a3a3;
+}
+
+/* attiva: SOLO testo/bordo scuri, sfondo trasparente */
+#room-overlay #hourly-block .hour-btn.active,
+#room-overlay #hourly-block .hour-btn[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--text);
+  background: transparent !important; /* ← niente fondo nero */
+}
+
+/* hover leggero (opzionale) */
+#room-overlay #hourly-block .hour-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
